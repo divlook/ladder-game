@@ -1,23 +1,27 @@
-[demo]: https://ladder.divlook.dev/
-[github]: https://github.com/divlook/ladder-game/
-[wiki]: https://github.com/divlook/ladder-game/wiki/
+# NEON LADDER
 
-# README
+Three.js 기반 3D 사다리타기 웹 게임입니다. PC와 모바일에서 바로 플레이할 수 있습니다.
 
-![](./public/img/thumbnail_large.png)
+- Demo: https://ladder.divlook.dev/
 
-## 소개
+## 주요 기능
 
-[Ladder Game][github]은 웹사이트에서 간단하게 사다리 게임을 하기 위해 만든 토이 프로젝트입니다. 아직 완성되지는 않았지만 1차적으로 구현하려고 했던 기능들이 완료되어 소스를 공개합니다.
+- **3D 사다리 레이스**: 전원 동시 출발, 1명씩 추적 카메라(Follow-Cam), 막판 슬로우모션 연출
+- **미스터리 가리기**: 중간 사다리를 숨기고 진행 경로 주변만 실시간으로 공개
+- **반전 이벤트**: 부스터·중력 함정·숨겨진 반전 게이트 (1:1 결과 공정성 유지)
+- **대량 복붙 입력**: 줄바꿈·쉼표·탭·엑셀 2열 붙여넣기, 수량 문법(`꽝x5`, `커피*2`, `상품권(3)`), 최대 60명
+- **결과 공유**: 텍스트 복사, PNG 결과 카드 저장/공유, 설정 포함 URL 공유
+- **다국어 & 효과음**: 한국어·English·日本語·中文 지원, Web Audio 효과음(음소거 가능)
 
-[Demo][demo] 이 링크를 클릭하여 지금 바로 사다리 게임을 할 수 있습니다. 데스크탑 웹과 모바일 웹을 모두 지원하지만, Internet Explorer(이하 IE)는 버전 11이상만 호환됩니다. IE 버전 10이하는 사용하는데 문제가 있을 수 있으니 최신 브라우저를 사용해주세요.
+## 실행
 
-## 문서
+```bash
+npm install
+npm run dev     # 개발 서버
+npm test        # 단위 테스트
+npm run build   # 타입 체크 및 out/ 정적 빌드
+```
 
-- [Wiki](https://github.com/divlook/ladder-game/wiki/)
+## 기술 스택
 
-- [미리보기](https://ladder.divlook.dev/)
-
-- [소개 및 기술 스택](https://github.com/divlook/ladder-game/blob/master/README.md)
-
-- [개발 후기 (v0.1.3)](https://github.com/divlook/ladder-game/wiki/v0.1.3)
+TypeScript · Vite · Three.js · Vitest · Firebase Hosting

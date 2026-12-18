@@ -1,37 +1,26 @@
-.DS_Store
-node_modules
+# Dependencies
+node_modules/
 
-/tests/e2e/videos/
-/tests/e2e/screenshots/
+# Build outputs
+out/
+dist/
 
-# env files
+# Logs
+*.log
+npm-debug.log*
+
+# Local env
 .env
-*.env
 .env.local
 .env.*.local
-*.env.local
-*.env.*.local
-!.env.example
-!*.env.example
 
-# Log files
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Editor directories and files
-.idea
-.vscode
+# OS & Editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-# History
-.history
-
-# NextJs build 폴더
-.next
-build
-out

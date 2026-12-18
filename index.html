@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050712" />
+    <meta
+      name="description"
+      content="Three.js로 즐기는 3D 네온 아케이드 사다리타기"
+    />
+    <meta property="og:title" content="NEON LADDER" />
+    <meta
+      property="og:description"
+      content="3D Neon Arcade Ladder Game powered by Three.js"
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Inline critical background & .hidden prevent FOUC in Vite dev before stylesheet parses -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #050712;
+        color: #f4f7ff;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <title>NEON LADDER</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage-canvas" aria-label="3D Ladder Stage"></div>
+      <div id="stage-labels" class="stage-labels"></div>
+
+      <header class="top-hud">
+        <div class="hud-left">
+          <button
+            type="button"
+            id="btn-reset-cam"
+            class="brand-pill"
+            data-i18n-title="resetCamTitle"
+          >
+            <span class="brand-bolt">⚡</span>
+            <span class="brand-title">NEON<span class="brand-title-sub"> LADDER</span></span>
+            <span id="roster-count-badge" class="count-chip"></span>
+          </button>
+        </div>
+
+        <div class="hud-right">
+          <button
+            type="button"
+            id="btn-open-setup"
+            class="hud-btn hud-btn-accent"
+            data-i18n-title="btnSetupTitle"
+          >
+            <span class="btn-ico">✏️</span>
+            <span class="btn-label" data-i18n="btnSetup"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-mystery"
+            class="hud-btn"
+            aria-pressed="false"
+            data-i18n-title="btnMysteryTitle"
+            data-i18n-aria="btnMysteryTitle"
+          >
+            <span class="btn-ico" aria-hidden="true">🔮</span>
+            <span class="btn-label" data-i18n="btnMystery"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-events"
+            class="hud-btn is-active"
+            aria-pressed="true"
+            data-i18n-title="btnEventsTitle"
+            data-i18n-aria="btnEventsTitle"
+          >
+            <span class="btn-ico" aria-hidden="true">⚡</span>
+            <span class="btn-label" data-i18n="btnEvents"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-mute"
+            class="hud-btn hud-btn-icon"
+            aria-pressed="false"
+            data-i18n-title="btnMuteTitle"
+            data-i18n-aria="btnMuteTitle"
+          >
+            <span id="mute-icon" aria-hidden="true">🔊</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-share-link"
+            class="hud-btn hud-btn-icon"
+            data-i18n-title="btnShareTitle"
+            data-i18n-aria="btnShareTitle"
+          >
+            <span aria-hidden="true">🔗</span>
+          </button>
+
+          <div class="lang-wrap">
+            <button
+              type="button"
+              id="btn-lang-menu"
+              class="hud-btn hud-btn-lang"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              data-i18n-title="btnLangTitle"
+              data-i18n-aria="btnLangTitle"
+            >
+              <span class="lang-globe" aria-hidden="true">🌐</span>
+              <span id="lang-code-label">KO</span>
+            </button>
+            <div id="lang-popover" class="lang-popover hidden" role="menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <div id="event-toast-area" class="event-toast-area" aria-live="polite"></div>
+      <div id="stage-hint" class="stage-hint" data-i18n-html="stageHintHtml"></div>
+
+      <footer class="bottom-dock-wrap">
+        <div
+          id="runner-strip"
+          class="runner-strip"
+          data-i18n-aria="runnerStripAria"
+        ></div>
+
+        <div class="action-dock">
+          <button type="button" id="btn-race-all" class="dock-btn dock-btn-primary">
+            <span class="btn-ico">🚀</span>
+            <span id="race-all-label"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-race-next"
+            class="dock-btn"
+            data-i18n-title="btnRaceNextTitle"
+          >
+            <span class="btn-ico">🎯</span>
+            <span data-i18n="btnRaceNext"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-shuffle-ladder"
+            class="dock-btn"
+            data-i18n-title="btnShuffleLadderTitle"
+          >
+            <span class="btn-ico">🎲</span>
+            <span data-i18n="btnShuffleLadder"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-speed-cycle"
+            class="dock-btn"
+            data-i18n-title="btnSpeedTitle"
+          >
+            <span class="btn-ico">⏩</span>
+            <span id="speed-label"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-reveal-all"
+            class="dock-btn"
+            data-i18n-title="btnRevealAllTitle"
+          >
+            <span class="btn-ico">⚡</span>
+            <span data-i18n="btnRevealAll"></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-results"
+            class="dock-btn dock-btn-gold"
+            data-i18n-title="btnOpenResultsTitle"
+          >
+            <span class="btn-ico">🏆</span>
+            <span data-i18n="btnOpenResults"></span>
+            <span id="results-dot" class="results-dot hidden"></span>
+          </button>
+        </div>
+      </footer>
+
+      <div
+        id="setup-modal"
+        class="modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="setup-title"
+      >
+        <div class="modal-sheet modal-sheet-lg">
+          <div class="modal-header">
+            <div>
+              <h2 id="setup-title" data-i18n="setupTitle"></h2>
+              <p class="modal-sub" data-i18n-html="setupSubHtml"></p>
+            </div>
+            <button
+              type="button"
+              class="icon-close"
+              data-close-modal
+              data-i18n-aria="closeLabel"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div class="presets-row" id="presets-row"></div>
+            <div id="paste-detect-banner" class="paste-banner hidden"></div>
+
+            <div class="editor-grid">
+              <section class="editor-card">
+                <div class="editor-head">
+                  <label for="input-participants">
+                    <span class="dot-cyan"></span>
+                    <span data-i18n="participantsLabel"></span>
+                    <strong id="parsed-p-count" class="parse-badge"></strong>
+                  </label>
+                  <div class="mini-tools">
+                    <button
+                      type="button"
+                      id="btn-shuffle-p"
+                      class="mini-btn"
+                      data-i18n="btnShuffle"
+                    ></button>
+                    <button
+                      type="button"
+                      id="btn-split-space-p"
+                      class="mini-btn"
+                      data-i18n="btnSplitSpace"
+                      data-i18n-title="btnSplitSpaceTitle"
+                    ></button>
+                    <button
+                      type="button"
+                      id="btn-clear-p"
+                      class="mini-btn"
+                      data-i18n="btnClear"
+                    ></button>
+                  </div>
+                </div>
+                <textarea
+                  id="input-participants"
+                  rows="7"
+                  spellcheck="false"
+                  data-i18n-placeholder="placeholderParticipants"
+                ></textarea>
+              </section>
+
+              <section class="editor-card">
+                <div class="editor-head">
+                  <label for="input-rewards">
+                    <span class="dot-gold"></span>
+                    <span data-i18n="rewardsLabel"></span>
+                    <strong id="parsed-r-count" class="parse-badge parse-badge-gold"></strong>
+                  </label>
+                  <div class="mini-tools">
+                    <button
+                      type="button"
+                      id="btn-shuffle-r"
+                      class="mini-btn"
+                      data-i18n="btnShuffle"
+                    ></button>
+                    <button
+                      type="button"
+                      id="btn-pad-blank"
+                      class="mini-btn mini-btn-accent"
+                      data-i18n="btnPadBlank"
+                    ></button>
+                    <button
+                      type="button"
+                      id="btn-clear-r"
+                      class="mini-btn"
+                      data-i18n="btnClear"
+                    ></button>
+                  </div>
+                </div>
+                <textarea
+                  id="input-rewards"
+                  rows="7"
+                  spellcheck="false"
+                  data-i18n-placeholder="placeholderRewards"
+                ></textarea>
+              </section>
+            </div>
+
+            <div id="sync-status-bar" class="sync-bar"></div>
+            <div id="preview-chips" class="preview-chips"></div>
+
+            <div class="options-grid">
+              <div class="opt-group">
+                <span class="opt-label" data-i18n="optDensity"></span>
+                <div class="seg-control" id="seg-density">
+                  <button type="button" data-density="sparse"></button>
+                  <button type="button" data-density="normal" class="is-active"></button>
+                  <button type="button" data-density="dense"></button>
+                </div>
+              </div>
+
+              <div class="opt-group">
+                <span class="opt-label" data-i18n="optSpeed"></span>
+                <div class="seg-control" id="seg-speed">
+                  <button type="button" data-speed="dramatic"></button>
+                  <button type="button" data-speed="normal" class="is-active"></button>
+                  <button type="button" data-speed="turbo"></button>
+                </div>
+              </div>
+
+              <div class="opt-group opt-toggles">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="chk-mystery" />
+                  <span data-i18n="chkMystery"></span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="chk-events" checked />
+                  <span data-i18n="chkEvents"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn-ghost"
+              data-close-modal
+              data-i18n="btnCancel"
+            ></button>
+            <button
+              type="button"
+              id="btn-apply-setup"
+              class="btn-neon-lg"
+              data-i18n="btnApplySetup"
+            ></button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="results-modal"
+        class="modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="results-title"
+      >
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <div>
+              <h2 id="results-title" data-i18n="resultsTitle"></h2>
+              <p id="results-summary-sub" class="modal-sub"></p>
+            </div>
+            <button
+              type="button"
+              class="icon-close"
+              data-close-modal
+              data-i18n-aria="closeLabel"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div class="results-toolbar">
+              <div class="seg-control" id="results-filter">
+                <button type="button" data-filter="all" class="is-active" data-i18n="filterAll"></button>
+                <button type="button" data-filter="winners" data-i18n="filterWinners"></button>
+                <button type="button" data-filter="blanks" data-i18n="filterBlanks"></button>
+              </div>
+              <input
+                type="search"
+                id="results-search"
+                class="search-input hidden"
+                data-i18n-placeholder="searchPlaceholder"
+              />
+            </div>
+
+            <div id="results-list" class="results-list"></div>
+          </div>
+
+          <div class="modal-footer results-footer">
+            <div class="share-actions">
+              <button
+                type="button"
+                id="btn-copy-results"
+                class="btn-secondary"
+                data-i18n="btnCopyText"
+              ></button>
+              <button
+                type="button"
+                id="btn-save-card"
+                class="btn-secondary"
+                data-i18n="btnSaveCard"
+              ></button>
+              <button
+                type="button"
+                id="btn-copy-url-modal"
+                class="btn-secondary"
+                data-i18n="btnShareLink"
+              ></button>
+            </div>
+            <button
+              type="button"
+              id="btn-rematch"
+              class="btn-neon-lg"
+              data-i18n="btnRematch"
+            ></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="snackbar" class="snackbar hidden" role="status"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

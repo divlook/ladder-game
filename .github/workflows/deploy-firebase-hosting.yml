@@ -13,23 +13,21 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
       - name: Install
-        run: yarn
+        run: npm ci
+
+      - name: Test
+        run: npm test
 
       - name: Build
-        if: success()
-        env:
-          NODE_ENV: ${{ secrets.NODE_ENV }}
-          LADDER_PLUGIN_SENTRY_DSN: ${{ secrets.LADDER_PLUGIN_SENTRY_DSN }}
-          LADDER_PLUGIN_LOGROCKET_ID: ${{ secrets.LADDER_PLUGIN_LOGROCKET_ID }}
-          LADDER_PLUGIN_GA_ID: ${{ secrets.LADDER_PLUGIN_GA_ID }}
-        run: NODE_ENV="$NODE_ENV" LADDER_PLUGIN_SENTRY_DSN="$LADDER_PLUGIN_SENTRY_DSN" LADDER_PLUGIN_LOGROCKET_ID="$LADDER_PLUGIN_LOGROCKET_ID" LADDER_PLUGIN_GA_ID="$LADDER_PLUGIN_GA_ID" yarn run build
-
-      - name: Export
-        if: success()
-        run: yarn run export:next
+        run: npm run build
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
