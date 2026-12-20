@@ -20,6 +20,7 @@ export const KO: TranslationDict = {
   btnShareTitle: '현재 참가자·사다리 링크 복사',
   btnLangTitle: '언어 변경 (한국어 / English / 日本語 / 中文)',
 
+  adPreview: '광고 예시',
   stageHintHtml:
     '🎯 참가자를 누르면 <strong>1명씩 추적</strong> · <strong>전원 레이스</strong>로 동시 대결!',
   overviewChip: '🎥 전체',

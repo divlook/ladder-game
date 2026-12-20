@@ -3,6 +3,7 @@ import { buildBalancedRoster } from './core/parser';
 import { RaceEngine } from './core/raceEngine';
 import type { GameConfig, Locale, RaceSignal, RaceSpeed } from './core/types';
 import { findMatchingPresetId, getDict } from './i18n';
+import { setupAds } from './platform/ads';
 import { ArcadeAudio } from './platform/audio';
 import { copyToClipboard } from './platform/exportCard';
 import {
@@ -127,9 +128,13 @@ class NeonLadderApp {
       onNotify: (msg) => this.overlay.showSnackbar(msg),
     });
 
-    this.scene = new NeonLadderScene(getEl('stage-canvas'), this.engine, (frame) => {
-      this.overlay.updateProjections(frame);
-    });
+    setupAds();
+    this.scene = new NeonLadderScene(
+      getEl('stage-canvas'),
+      getEl('stage-controls'),
+      this.engine,
+      (frame) => this.overlay.updateProjections(frame),
+    );
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

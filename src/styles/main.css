@@ -49,6 +49,11 @@ textarea {
 }
 
 #app {
+  --ad-gap: 20px;
+  --ad-bottom-edge: calc(12px + env(safe-area-inset-bottom, 0px));
+  --ad-right-edge: calc(22px + env(safe-area-inset-right, 0px));
+  --stage-bottom: 0px;
+  --stage-side: 0px;
   position: relative;
   width: 100vw;
   height: 100vh;
@@ -61,7 +66,7 @@ textarea {
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  pointer-events: none;
 }
 
 #stage-canvas canvas {
@@ -70,9 +75,26 @@ textarea {
   height: 100%;
 }
 
+/* Keep the interactive viewport centred within the full-screen background. */
+#app[data-ad-bottom] {
+  --stage-bottom: calc(var(--ad-bottom-edge) + var(--ad-bottom-height) + var(--ad-gap));
+}
+
+#app[data-ad-right] {
+  --stage-side: calc(var(--ad-right-edge) + var(--ad-right-width) + var(--ad-gap));
+}
+
+#stage-controls,
 .stage-labels {
   position: absolute;
-  inset: 0;
+  inset: env(safe-area-inset-top, 0px) var(--stage-side) var(--stage-bottom);
+}
+
+#stage-controls {
+  touch-action: none;
+}
+
+.stage-labels {
   pointer-events: none;
   overflow: hidden;
   z-index: 4;
@@ -199,6 +221,12 @@ textarea {
   gap: 0;
   border-radius: 7px;
   justify-content: center;
+}
+
+.stage-labels.is-crowded .node-badge {
+  padding-inline: 0;
+  min-width: 16px;
+  border-width: 1px;
 }
 
 .stage-labels.tier-mini .node-badge .badge-dot,
@@ -343,7 +371,7 @@ textarea {
 .lang-popover {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  right: var(--stage-side);
   min-width: 138px;
   padding: 6px;
   border-radius: 14px;
@@ -505,7 +533,7 @@ textarea {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--stage-bottom);
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -513,6 +541,10 @@ textarea {
   gap: 8px;
   padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
+}
+
+[data-ad-bottom] .bottom-dock-wrap {
+  padding-bottom: 0;
 }
 
 .runner-strip {
@@ -670,7 +702,7 @@ textarea {
 
 .modal-backdrop {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--stage-side) var(--stage-bottom);
   z-index: 40;
   display: flex;
   align-items: center;
@@ -695,7 +727,7 @@ textarea {
   display: flex;
   flex-direction: column;
   width: min(100%, 660px);
-  max-height: min(90dvh, 840px);
+  max-height: min(90dvh, 96%, 840px);
   border-radius: 22px;
   background: var(--surface-solid);
   border: 1px solid rgba(0, 245, 255, 0.28);
@@ -766,6 +798,10 @@ textarea {
 
 .modal-body > * {
   flex-shrink: 0;
+}
+
+[data-ad-bottom] .modal-footer {
+  padding-bottom: 14px;
 }
 
 .modal-footer {
@@ -1374,7 +1410,7 @@ textarea {
 
   .modal-sheet {
     width: 100%;
-    max-height: 92dvh;
+    max-height: min(92dvh, 96%);
     border-radius: 22px 22px 0 0;
     border-bottom: none;
   }
@@ -1490,4 +1526,86 @@ textarea {
   .dock-btn-primary {
     font-size: 10px;
   }
+}
+
+/* Non-interactive artwork for local previews only. */
+.ad-preview:not([hidden]) {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #92b6ff59;
+  border-radius: 10px;
+  background: linear-gradient(113deg, #0c1d35e6, #11213ee0 52%, #221744e3);
+  color: #d3dcf9;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 20px #0005;
+}
+
+.ad-preview b {
+  padding: 2px 5px;
+  border: 1px solid #a5c1f74a;
+  border-radius: 4px;
+  color: #b6c9ec;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+#ad-bottom {
+  left: 50%;
+  bottom: var(--ad-bottom-edge);
+  width: var(--ad-bottom-width);
+  height: var(--ad-bottom-height);
+  transform: translateX(-50%);
+}
+
+#ad-right {
+  top: max(64px, calc(50% - var(--ad-right-height) / 2));
+  right: var(--ad-right-edge);
+  width: var(--ad-right-width);
+  height: var(--ad-right-height);
+  flex-direction: column;
+}
+
+.ad-preview::before,
+.ad-preview::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 68% 60%, #02457477, #07709944);
+  box-shadow: 0 0 0 1px #30deff45, 0 0 0 9px #30deff1a, 0 0 0 18px #30deff17,
+    0 0 0 27px #30deff12, 0 0 0 36px #30deff0f;
+}
+
+.ad-preview::before {
+  top: -55%;
+  left: -36%;
+}
+
+.ad-preview::after {
+  right: -39%;
+  bottom: -50%;
+  filter: hue-rotate(88deg);
+}
+
+#ad-right::before {
+  width: 140%;
+  top: -15%;
+  left: -65%;
+}
+
+#ad-right::after {
+  width: 140%;
+  right: -70%;
+  bottom: -17%;
 }

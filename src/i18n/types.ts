@@ -19,6 +19,7 @@ export interface TranslationDict {
   btnShareTitle: string;
   btnLangTitle: string;
 
+  adPreview: string;
   stageHintHtml: string;
   overviewChip: string;
   runnerStripAria: string;

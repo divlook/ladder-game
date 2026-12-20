@@ -181,6 +181,7 @@ export class StageOverlay {
     const isMini = frame.lanePixelWidth < 44;
     const isCompact = !isMini && frame.lanePixelWidth < 92;
     this.labelsLayer.classList.toggle('tier-mini', isMini);
+    this.labelsLayer.classList.toggle('is-crowded', frame.lanePixelWidth < 28);
     this.labelsLayer.classList.toggle('tier-compact', isCompact);
     const dynamicMaxW = Math.max(30, Math.min(144, Math.floor(frame.lanePixelWidth - 6)));
     this.labelsLayer.style.setProperty('--lane-max-w', `${dynamicMaxW}px`);

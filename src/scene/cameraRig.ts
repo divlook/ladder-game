@@ -8,6 +8,9 @@ import {
 } from './constants';
 
 const BASE_FOV = 46;
+// Combined vertical space for the HUD, dock, badge rows and their clearance.
+const OVERVIEW_UI_HEIGHT = 322;
+const MIN_LANE_WIDTH = 18;
 
 export class CameraRig {
   public readonly camera: THREE.PerspectiveCamera;
@@ -19,6 +22,7 @@ export class CameraRig {
   private shakeIntensity = 0;
   private readonly lastShakeOffset = new THREE.Vector3();
   private isCompact = false;
+  private viewportHeight: number;
   private bounds: BoardBounds = { ...DEFAULT_BOARD_BOUNDS };
 
   private readonly tmpPos = new THREE.Vector3();
@@ -30,6 +34,7 @@ export class CameraRig {
     height: number,
     onUserTakeover: () => void,
   ) {
+    this.viewportHeight = height;
     this.isCompact = width < COMPACT_BREAKPOINT;
     this.camera = new THREE.PerspectiveCamera(BASE_FOV, width / height, 0.2, 220);
     this.camera.position.set(0, 0.5, 22);
@@ -57,6 +62,7 @@ export class CameraRig {
   }
 
   public syncViewport(width: number, height: number, isFollowing: boolean): void {
+    this.viewportHeight = height;
     this.isCompact = width < COMPACT_BREAKPOINT;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -178,14 +184,20 @@ export class CameraRig {
     const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
 
     // Reserve viewport safe area for top HUD + player badges and bottom reward badges + dock.
-    const fitH = this.bounds.height + (this.isCompact ? 9.4 : 8.6);
+    const height = this.viewportHeight;
+    const availableHeight = Math.max(270, height - OVERVIEW_UI_HEIGHT);
+    const fitH = Math.max(
+      this.bounds.height + (this.isCompact ? 9.4 : 8.6),
+      this.bounds.height * height / availableHeight,
+    );
     const fitW = this.bounds.width + Math.max(4.4, this.bounds.laneSpacing * 2.2);
 
     const distForH = fitH / (2 * Math.tan(vFovRad / 2));
     const distForW = fitW / (2 * Math.tan(hFovRad / 2));
 
-    // Cap zoom-out on portrait phones so wide boards remain readable and pannable.
-    const maxReadableDist = this.isCompact ? 42 : 58;
+    // Fit wide rosters inside the rails while keeping numbered badges legible.
+    const laneLimit = height * this.bounds.laneSpacing / (2 * Math.tan(vFovRad / 2) * MIN_LANE_WIDTH);
+    const maxReadableDist = this.isCompact ? 42 : Math.max(58, laneLimit);
     const distance = Math.min(maxReadableDist, Math.max(distForH, distForW) * 1.04);
 
     this.desiredTarget.set(0, -0.55, 0);
