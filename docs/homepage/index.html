@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사다리타기 게임과 활용 가이드 | divlook</title>
+  <meta name="description" content="2명부터 60명까지 함께하는 3D 사다리타기. 커피 내기, 발표 순서, 경품 추첨 예시로 시작하고 명단 입력과 결과 공유 방법을 알아보세요.">
+  <meta name="google-adsense-account" content="ca-pub-8822158557922453">
+  <link rel="canonical" href="https://divlook.dev/">
+  <link rel="icon" href="/logo.svg">
+  <link rel="preload" href="/divlook.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/examples.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/"><img width="36" height="36" src="/logo.svg" alt="">divlook</a>
+    <nav aria-label="주요 메뉴">
+      <a href="#examples">활용 예시</a><a href="#guide">이용 방법</a><a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <a class="launch" href="https://ladder.divlook.dev/">게임 열기 <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap split">
+      <div class="intro">
+        <p class="eyebrow">
+          <svg width="25" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M7 4h12q4 0 5 9l.4 3q0 5-4 2l-3-3H8.6l-3 3q-4 3-4-2l.4-3Q3 4 7 4Z"/><path d="M8 8v4m-2-2h4m6 1h.2M19 9h.2"/>
+          </svg> NEON LADDER
+        </p>
+        <h1>오늘 커피는<br><em>누가 쏠까?</em></h1>
+        <p class="lead">이름과 보상을 넣고 사다리를 타 보세요.<br>2명부터 60명까지 함께 즐기는 3D 사다리타기예요.</p>
+        <div class="actions">
+          <a class="primary" href="https://ladder.divlook.dev/"><svg width="17" height="18" viewBox="0 0 17 18" aria-hidden="true"><path d="M2 3Q2 0 5 1.5L15 7.5Q17 9 15 10.5L5 16.5Q2 18 2 15Z" fill="currentColor"/></svg>사다리타기 시작</a>
+          <a href="#guide">이용 방법 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <img class="picture" src="/ladder.svg" width="600" height="490" alt="네 캐릭터가 출발한 사다리에서 파란 길이 커피 한 잔으로 이어지는 그림">
+    </div>
+  </section>
+
+  <section class="wrap section" id="examples">
+    <h2>상황별 사다리</h2>
+    <p>예시를 열고 우리 모임에 맞게 이름만 바꿔 보세요.</p>
+    <div class="cards">
+      <article>
+        <img src="/coffee.svg" width="82" height="82" alt="">
+        <small>4명</small><h3>커피 내기</h3>
+        <p>네 명 중 오늘 커피를 살 한 명을 뽑아요. 나머지 세 명은 통과예요.</p>
+        <a class="example" href="https://ladder.divlook.dev/" data-names="하늘, 바다, 구름, 별" data-prizes="커피 사기, 통과 x3" aria-label="커피 내기 예시 열기">예시 열기 <span aria-hidden="true">↗</span></a>
+      </article>
+      <article>
+        <img src="/flag.svg" width="82" height="82" alt="">
+        <small>6팀</small><h3>발표 순서 정하기</h3>
+        <p>여섯 팀에 서로 다른 순서를 배정해요. 도착한 시간과 상관없이 결과표의 번호대로 발표하세요.</p>
+        <a class="example" href="https://ladder.divlook.dev/" data-names="A팀, B팀, C팀, D팀, E팀, F팀" data-prizes="1번, 2번, 3번, 4번, 5번, 6번" aria-label="발표 순서 예시 열기">예시 열기 <span aria-hidden="true">↗</span></a>
+      </article>
+      <article>
+        <img src="/gift.svg" width="82" height="82" alt="">
+        <small>12명</small><h3>경품 추첨</h3>
+        <p>상품권 한 장과 커피 쿠폰 두 장을 나눠요. 경로를 가려 두고 당첨자 세 명을 공개해 보세요.</p>
+        <a class="example" href="https://ladder.divlook.dev/" data-names="봄, 여름, 가을, 겨울, 소나무, 단풍, 은행, 벚꽃, 노을, 달, 햇살, 새벽" data-prizes="상품권, 커피 쿠폰 x2, 꽝 x9" data-curtain aria-label="경품 추첨 예시 열기">예시 열기 <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+    <p class="note">예시를 열면 이 브라우저에 저장된 게임 설정이 바뀝니다. 기존 명단이 필요하면 게임에서 공유 링크를 먼저 복사해 두세요.</p>
+  </section>
+
+  <section class="wrap section columns" id="guide">
+    <h2>이용 방법</h2>
+    <ol>
+      <li><h3>참가자 이름 넣기</h3><p>게임 상단의 <b>인원·보상</b>을 열고 참가자를 한 줄에 한 명씩 입력하세요. 쉼표로 구분해도 돼요. 엑셀에서 왼쪽 열에 이름, 오른쪽 열에 보상을 적었다면 두 열을 함께 복사해 참가자 칸에 붙여 넣으세요.</p></li>
+      <li><h3>보상 개수 맞추기</h3><p>같은 보상은 수량만 적어도 돼요. 8명 중 2명이 설거지를 맡는다면 보상 칸에 <code>설거지 x2, 통과 x6</code>을 입력하세요. 참가자 8명과 보상 8개가 맞는지 확인하고 <b>3D 사다리 적용하기</b>를 누르세요.</p></li>
+      <li><h3>사다리 타고 결과 보기</h3><p><b>전원 레이스</b>로 함께 출발하거나 이름을 눌러 한 사람의 경로를 따라가세요. 시간이 짧다면 <b>즉시 공개</b>로 건너뛸 수 있어요. <b>결과표</b>에서 이름으로 검색하거나 당첨자만 따로 볼 수 있어요.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section columns" id="faq">
+    <h2>자주 묻는 질문</h2>
+    <div>
+      <details><summary>보상과 참가자 수가 다르면 어떻게 되나요?</summary>
+        <p>보상을 하나 이상 입력하면 모자란 자리는 ‘꽝’으로 채워져요. 보상 칸을 아예 비우면 한 명은 ‘당첨’, 나머지는 ‘꽝’이 돼요. 반대로 보상이 더 많으면 참가자가 자동으로 추가되니 적용 전에 두 숫자를 확인하세요.</p></details>
+      <details><summary>같은 멤버로 다시 뽑을 수 있나요?</summary>
+        <p><b>새 사다리</b>를 누르면 참가자와 보상은 그대로 두고 경로를 새로 만들어요. 같은 결과가 다시 나올 수도 있어요. 이전 결과를 보관하려면 먼저 결과표에서 카드를 저장하세요.</p></details>
+      <details><summary>결과만 단체 채팅방에 보내려면요?</summary>
+        <p>결과표에서 <b>텍스트 복사</b> 또는 <b>결과 카드</b>를 선택하세요. <b>링크 공유</b>를 쓰면 받은 사람이 참가자와 보상을 포함한 같은 사다리를 열어 볼 수 있어요. 공유 전에는 실명 대신 별명을 쓰는 게 좋아요.</p></details>
+      <details><summary>휴대폰에서도 할 수 있나요?</summary>
+        <p>3D 그래픽을 지원하는 모바일 브라우저에서 설치 없이 실행할 수 있어요. 명단이 길면 휴대폰을 가로로 돌리거나 참가자 이름을 눌러 한 명씩 따라가 보세요.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <b>© divlook</b>
+    <a href="/privacy/">개인정보처리방침</a>
+    <a href="https://github.com/divlook/ladder-game/issues">문의 및 오류 제보 ↗</a>
+  </div>
+</footer>
+</body>
+</html>
