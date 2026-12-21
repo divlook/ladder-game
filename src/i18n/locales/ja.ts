@@ -20,7 +20,6 @@ export const JA: TranslationDict = {
   btnShareTitle: '現在の設定リンクをコピー',
   btnLangTitle: '言語切替 (한국어 / English / 日本語 / 中文)',
 
-  adPreview: '広告例',
   stageHintHtml:
     '🎯 参加者をタップで<strong>1人ずつ追跡</strong> · <strong>全員レース</strong>で一斉スタート！',
   overviewChip: '🎥 全体',

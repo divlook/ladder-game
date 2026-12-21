@@ -20,7 +20,6 @@ export const EN: TranslationDict = {
   btnShareTitle: 'Copy shareable setup link',
   btnLangTitle: 'Switch Language (한국어 / English / 日本語 / 中文)',
 
-  adPreview: 'Sample ad',
   stageHintHtml:
     '🎯 Tap a player to <strong>chase solo</strong> · or hit <strong>Race All</strong>!',
   overviewChip: '🎥 All',

@@ -27,9 +27,6 @@ jobs:
         run: npm test
 
       - name: Build
-        env:
-          VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
-          VITE_AD_PLACEMENTS: ${{ vars.VITE_AD_PLACEMENTS }}
         run: npm run build
 
       - uses: FirebaseExtended/action-hosting-deploy@v0

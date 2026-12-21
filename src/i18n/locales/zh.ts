@@ -20,7 +20,6 @@ export const ZH: TranslationDict = {
   btnShareTitle: '复制当前配置分享链接',
   btnLangTitle: '切换语言 (한국어 / English / 日本語 / 中文)',
 
-  adPreview: '广告示例',
   stageHintHtml:
     '🎯 点击参与者<strong>单人追踪</strong> · 点击<strong>全员竞速</strong>同时开跑！',
   overviewChip: '🎥 全景',

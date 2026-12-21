@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
 import { RUNG_Y_MAX, RUNG_Y_MIN } from '../core/constants';
@@ -10,7 +11,6 @@ import type {
   ProjectionFrame,
   RaceSignal,
 } from '../core/types';
-import { StagePass } from './StagePass';
 import { BoardView } from './boardView';
 import { CameraRig } from './cameraRig';
 import {
@@ -24,7 +24,7 @@ import { NeonParticleSystem } from './particles';
 import { createFloorGridTexture, createGlowTexture } from './textures';
 
 export class NeonLadderScene {
-  private readonly stagePass: StagePass;
+  private readonly container: HTMLElement;
   private readonly engine: RaceEngine;
   private readonly onProjectionUpdate: (frame: ProjectionFrame) => void;
 
@@ -48,19 +48,20 @@ export class NeonLadderScene {
   private readonly tmpVec = new THREE.Vector3();
 
   constructor(
-    private readonly screen: HTMLElement,
-    private readonly controls: HTMLElement,
+    container: HTMLElement,
     engine: RaceEngine,
     onProjectionUpdate: (frame: ProjectionFrame) => void,
   ) {
+    this.container = container;
     this.engine = engine;
     this.onProjectionUpdate = onProjectionUpdate;
 
-    const width = controls.clientWidth;
-    const height = controls.clientHeight;
+    const width = Math.max(container.clientWidth, 320);
+    const height = Math.max(container.clientHeight, 320);
     const isCompact = width < COMPACT_BREAKPOINT;
 
     this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(THEME_BG_HEX);
     this.fog = new THREE.FogExp2(THEME_BG_HEX, 0.012);
     this.scene.fog = this.fog;
 
@@ -71,12 +72,27 @@ export class NeonLadderScene {
     });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
-    this.renderer.setClearColor(THEME_BG_HEX);
-    screen.appendChild(this.renderer.domElement);
+    container.appendChild(this.renderer.domElement);
+    this.applyViewportQuality(width, height);
 
-    this.cameraRig = new CameraRig(controls, width, height, () => {
+    this.cameraRig = new CameraRig(this.renderer.domElement, width, height, () => {
       this.engine.clearFocus();
     });
+
+    try {
+      const composer = new EffectComposer(this.renderer);
+      composer.addPass(new RenderPass(this.scene, this.cameraRig.camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), 0.45, 0.36, 0.44);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+      this.composer = composer;
+      this.bloomPass = bloom;
+      this.applyViewportQuality(width, height);
+    } catch {
+      // Fall back to direct rendering if the host WebGL context lacks float render targets.
+      this.composer = null;
+      this.bloomPass = null;
+    }
 
     const glowTexture = createGlowTexture(128);
     const floorTexture = createFloorGridTexture(512);
@@ -91,25 +107,7 @@ export class NeonLadderScene {
     this.scene.add(this.mysteryShield.mesh);
     this.scene.add(this.particles.group);
 
-    this.stagePass = new StagePass(this.scene, this.cameraRig.camera, this.stageGroup);
-    this.applyViewportQuality();
-    try {
-      const composer = new EffectComposer(this.renderer);
-      composer.addPass(this.stagePass);
-      const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), 0.45, 0.36, 0.44);
-      composer.addPass(bloom);
-      composer.addPass(new OutputPass());
-      this.composer = composer;
-      this.bloomPass = bloom;
-    } catch {
-      // Fall back to direct rendering if the host WebGL context lacks float render targets.
-      this.composer = null;
-      this.bloomPass = null;
-    }
-
-    const observer = new ResizeObserver(() => this.handleResize());
-    observer.observe(screen);
-    observer.observe(controls);
+    new ResizeObserver(() => this.handleResize()).observe(container);
 
     this.lastTimestamp = performance.now();
     requestAnimationFrame(this.animate);
@@ -306,11 +304,8 @@ export class NeonLadderScene {
     this.stageGroup.add(this.ambientStars);
   }
 
-  private applyViewportQuality(): void {
-    this.stagePass.resize(this.screen, this.controls);
-    const width = this.screen.clientWidth;
-    const height = this.screen.clientHeight;
-    const isCompact = this.controls.clientWidth < COMPACT_BREAKPOINT;
+  private applyViewportQuality(width: number, height: number): void {
+    const isCompact = width < COMPACT_BREAKPOINT;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height);
@@ -324,10 +319,9 @@ export class NeonLadderScene {
   }
 
   private handleResize(): void {
-    const width = this.controls.clientWidth;
-    const height = this.controls.clientHeight;
-    if (!width || !height) return;
-    this.applyViewportQuality();
+    const width = Math.max(this.container.clientWidth, 320);
+    const height = Math.max(this.container.clientHeight, 320);
+    this.applyViewportQuality(width, height);
     this.cameraRig.syncViewport(width, height, this.engine.getFocusedRunnerId() !== null);
   }
 
@@ -381,7 +375,7 @@ export class NeonLadderScene {
     if (this.composer) {
       this.composer.render();
     } else {
-      this.stagePass.render(this.renderer);
+      this.renderer.render(this.scene, this.cameraRig.camera);
     }
 
     this.emitProjections();
@@ -390,8 +384,8 @@ export class NeonLadderScene {
   private emitProjections(): void {
     const board = this.engine.getBoard();
     if (!board) return;
-    const width = this.controls.clientWidth;
-    const height = this.controls.clientHeight;
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
     if (width <= 0 || height <= 0) return;
 
     const halfH = this.boardView.getBounds().height / 2;
